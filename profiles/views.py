@@ -12,8 +12,6 @@ from .models import Profile, LikeDislike, CustomUser, Match, Invitation
 from .forms import UserRegistrationForm
 
 
-# --- Функции аутентификации (Регистрация, Вход, Выход) ---
-
 def user_registration_view(request):
     if request.method == 'POST':
         form = UserRegistrationForm(request.POST)
@@ -54,8 +52,6 @@ def user_logout_view(request):
     return redirect('user_login')
 
 
-# --- Основная логика поиска и взаимодействия (Лайки/Дизлайки/Мэтчи) ---
-
 @login_required
 def random_profile_view(request):
     current_user = request.user
@@ -76,7 +72,7 @@ def random_profile_view(request):
                     defaults={'is_like': is_like_action}
                 )
 
-                # ЛОГИКА ПРОВЕРКИ МАТЧА
+
                 if is_like_action:
                     reverse_like = LikeDislike.objects.filter(
                         user_from=user_to,
@@ -91,14 +87,12 @@ def random_profile_view(request):
                         )
                         messages.success(request, f'🎉 У вас мэтч с {user_to.email}!')
 
-                # После взаимодействия всегда делаем редирект
+
                 return redirect('random_profile')
 
             except CustomUser.DoesNotExist:
                 pass
-    # --- КОНЕЦ ОБРАБОТКИ POST ---
 
-    # --- ЛОГИКА ОТОБРАЖЕНИЯ СЛУЧАЙНОГО ПРОФИЛЯ С ФИЛЬТРАМИ (GET-запрос) ---
 
     interacted_user_ids = LikeDislike.objects.filter(user_from=current_user).values_list('user_to_id', flat=True)
 
@@ -106,7 +100,7 @@ def random_profile_view(request):
         Q(user_id__in=list(interacted_user_ids)) | Q(user=current_user)
     )
 
-    # Применяем фильтры из GET-параметров (gender, city, status, age)
+
     gender_filter = request.GET.get('gender')
     if gender_filter in ['M', 'F']:
         available_profiles_queryset = available_profiles_queryset.filter(gender=gender_filter)
@@ -132,11 +126,9 @@ def random_profile_view(request):
             birth_date__lte=birth_date_max
         )
 
-    # ОПТИМИЗАЦИЯ ЗАПРОСА: Подгружаем связанные данные заранее
     available_profiles_queryset = available_profiles_queryset.select_related('user', 'main_photo').prefetch_related(
         'photos')
 
-    # Выбираем случайный профиль
     list_of_profiles = list(available_profiles_queryset)
     random_profile = None
     if list_of_profiles:
@@ -151,8 +143,6 @@ def random_profile_view(request):
 
     return render(request, 'profiles/random_profile.html', context)
 
-
-# --- История взаимодействий и Мэтчи (оптимизированы) ---
 
 @login_required
 def user_likes_view(request):
@@ -189,8 +179,6 @@ def user_matches_view(request):
     }
     return render(request, 'profiles/match_list.html', context)
 
-
-# --- Система приглашений (Свидания/Контакты) (оптимизированы) ---
 
 @login_required
 def send_invitation_view(request, match_id):

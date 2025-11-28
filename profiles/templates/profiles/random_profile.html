@@ -33,10 +33,7 @@
 
     <button type="submit">Применить фильтр и искать</button>
 </form>
-
 <hr>
-
-<!-- Отображение случайного профиля -->
 {% if profile %}
     <div class="profile-card">
         {% if profile.main_photo and profile.main_photo.image %}
@@ -49,7 +46,6 @@
         <p><strong>Город:</strong> {{ profile.city }}</p>
         <p><strong>Увлечения:</strong> {{ profile.hobbies }}</p>
 
-        <!-- Кнопки взаимодействия (пока просто форма, AJAX будет позже) -->
         <form method="POST" action="{% url 'random_profile' %}">
             {% csrf_token %}
             <input type="hidden" name="user_to_id" value="{{ profile.user.id }}">

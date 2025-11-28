@@ -1,18 +1,15 @@
-# profiles/forms.py
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from .models import CustomUser
 from .validators import validate_age_limit
 
 class CustomUserCreationForm(UserCreationForm):
-    """
-    Форма для создания нового пользователя в админке.
-    """
+
     class Meta:
         model = CustomUser
         fields = ('email',)
 
-    # Переопределяем метод save, чтобы он работал корректно с нашим менеджером CustomUserManager
+
     def save(self, commit=True):
         user = super().save(commit=False)
         # Убедимся, что username не используется
@@ -22,9 +19,7 @@ class CustomUserCreationForm(UserCreationForm):
         return user
 
 class CustomUserChangeForm(UserChangeForm):
-    """
-    Форма для редактирования существующего пользователя в админке.
-    """
+
     class Meta:
         model = CustomUser
         fields = ('email', 'first_name', 'last_name', 'is_active', 'is_staff', 'is_superuser')
@@ -54,7 +49,6 @@ class UserRegistrationForm(forms.ModelForm):
         user.username = self.cleaned_data['email']
         if commit:
             user.save()
-            # Дополнительно: сохраняем дату рождения в профиле сразу при регистрации
             if self.cleaned_data.get('birth_date'):
                 user.profile.birth_date = self.cleaned_data['birth_date']
                 user.profile.save()

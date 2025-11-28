@@ -9,22 +9,17 @@ import os
 from .validators import validate_age_limit
 
 
-# --- 1. Кастомная модель пользователя (наследуется от AbstractUser) ---
 class CustomUser(AbstractUser):
-    # Мы оставляем поле username, которое идет от AbstractUser.
 
     email = models.EmailField(unique=True, null=False, blank=False)
 
-    # Делаем email основным полем входа
     USERNAME_FIELD = 'email'
-    # Django требует, чтобы username был в REQUIRED_FIELDS, если вы меняете USERNAME_FIELD на email
+
     REQUIRED_FIELDS = ['username']
 
     def __str__(self):
         return self.email
 
-
-# --- 2. Модель профиля ---
 class Profile(models.Model):
     GENDER_CHOICES = (
         ('M', 'Мужской'),
@@ -51,11 +46,10 @@ class Profile(models.Model):
         validators=[validate_age_limit]  # <-- Применяем валидатор здесь
     )
 
-    # Главное фото профиля (ForeignKey на Photo)
     main_photo = models.OneToOneField('Photo', on_delete=models.SET_NULL, null=True, blank=True,
                                       related_name='is_main_photo_for_profile')
 
-    # Настройки приватности
+
     privacy_show_age = models.BooleanField(default=True, verbose_name="Показывать возраст")
     privacy_show_status = models.BooleanField(default=True, verbose_name="Показывать статус")
 
@@ -70,8 +64,6 @@ class Profile(models.Model):
                         (today.month, today.day) < (self.birth_date.month, self.birth_date.day))
         return None
 
-
-# --- 3. Модель для фотогалереи ---
 class Photo(models.Model):
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='photos')
     image = models.ImageField(upload_to='profile_photos/')
@@ -80,7 +72,6 @@ class Photo(models.Model):
     class Meta:
         ordering = ['-uploaded_at']
 
-    # --- 4. Модель для отслеживания лайков ---
 
 
 class LikeDislike(models.Model):
@@ -91,13 +82,13 @@ class LikeDislike(models.Model):
 
 
 class Match(models.Model):
-    # Два пользователя, у которых случился мэтч
+
     user1 = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='matches_as_user1')
     user2 = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='matches_as_user2')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        # Гарантируем уникальность пары (чтобы не было двух записей для одной и той же пары)
+
         unique_together = ('user1', 'user2')
         verbose_name = "Матч"
         verbose_name_plural = "Матчи"
@@ -112,8 +103,6 @@ class Invitation(models.Model):
         ('ACCEPTED', 'Принято'),
         ('DECLINED', 'Отклонено'),
     )
-
-    # Приглашения могут отправлять только пользователи, у которых есть мэтч
     match = models.ForeignKey(Match, on_delete=models.CASCADE, related_name='invitations')
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_invitations')
     receiver = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
@@ -126,25 +115,17 @@ class Invitation(models.Model):
         return f'Приглашение от {self.sender.email} к {self.receiver.email} ({self.status})'
 @receiver(post_delete, sender=Photo)
 def delete_photo_file_on_delete(sender, instance, **kwargs):
-    """
-    Удаляет файл изображения с диска, когда соответствующая запись Photo
-    удаляется из базы данных.
-    """
-    # Проверяем, существует ли объект изображения
     if instance.image:
-        # Получаем путь к файлу
         file_path = instance.image.path
-        # Проверяем, существует ли файл на диске перед попыткой удаления
         if os.path.exists(file_path):
             os.remove(file_path)
             print(f"Файл удален: {file_path}")
-# --- Сигналы (ЗАКОММЕНТИРОВАНЫ для отладки ошибок сохранения пользователя) ---
- #Когда вы отладили создание пользователя, вы можете раскомментировать их.
+
 
 @receiver(post_save, sender=CustomUser)
 def create_user_profile(sender, instance, created, **kwargs):
     if created:
-        # Убедитесь, что все поля Profile могут быть пустыми при создании!
+
         Profile.objects.create(user=instance)
 
 

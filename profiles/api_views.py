@@ -13,7 +13,7 @@ class InteractAPI(APIView):
 
     def post(self, request, *args, **kwargs):
         user_to_id = request.data.get('user_to_id')
-        action = request.data.get('action')  # 'like' or 'dislike'
+        action = request.data.get('action')
         user_from = request.user
 
         if not user_to_id or action not in ['like', 'dislike']:
@@ -32,7 +32,7 @@ class InteractAPI(APIView):
             defaults={'is_like': is_like_action}
         )
 
-        # Logic to check for a Match (simplified for API view)
+
         match_occurred = False
         if is_like_action:
             reverse_like_exists = LikeDislike.objects.filter(

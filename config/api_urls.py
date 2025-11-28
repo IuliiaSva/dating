@@ -1,4 +1,4 @@
-# config/api_urls.py
+
 from django.urls import path
 from profiles.api_views import InteractAPI
 

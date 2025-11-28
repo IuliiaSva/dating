@@ -1,4 +1,3 @@
-<!-- profiles/templates/profiles/interaction_history.html -->
 {% extends 'base.html' %}
 
 {% block title %}{{ title }}{% endblock %}
@@ -9,7 +8,6 @@
         <ul>
             {% for interaction in interactions %}
                 <li>
-                    <!-- interaction.user_to ведет к CustomUser, .profile ведет к Profile -->
                     <a href="#">{{ interaction.user_to.profile.full_name }}</a>
                     ({{ interaction.timestamp|date:"d M Y" }})
                 </li>
