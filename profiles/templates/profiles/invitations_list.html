@@ -1,0 +1,26 @@
+<!-- profiles/templates/profiles/invitations_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Приглашения{% endblock %}
+
+{% block content %}
+    <h2>Входящие приглашения</h2>
+    {% if received %}
+        <ul>
+            {% for invitation in received %}
+                <li>
+                    От: <a href="#">{{ invitation.sender.profile.full_name }}</a>
+                    <p>{{ invitation.message }}</p>
+                    <a href="{% url 'respond_invitation' invitation.id 'accept' %}">Принять</a> |
+                    <a href="{% url 'respond_invitation' invitation.id 'decline' %}">Отклонить</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>У вас нет новых приглашений.</p>
+    {% endif %}
+
+    <h2>Отправленные/Обработанные приглашения</h2>
+    <!-- ... (можно добавить отображение отправленных приглашений) ... -->
+
+{% endblock %}

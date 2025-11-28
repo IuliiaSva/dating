@@ -1,0 +1,29 @@
+<!-- profiles/templates/profiles/match_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <h2>{{ title }}</h2>
+    {% if matches %}
+        <ul>
+            {% for match in matches %}
+                <li>
+                    {% if match.user1 == user %}
+                        <!-- Если текущий пользователь user1, показываем user2 -->
+                        <a href="#">{{ match.user2.profile.full_name }}</a>
+                    {% else %}
+                        <!-- Если текущий пользователь user2, показываем user1 -->
+                        <a href="#">{{ match.user1.profile.full_name }}</a>
+                    {% endif %}
+                    (Мэтч от {{ match.created_at|date:"d M Y" }})
+                    <!-- Здесь будет кнопка "Отправить приглашение" -->
+                    <a href="{% url 'send_invitation' match.id %}">Отправить приглашение</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>У вас пока нет мэтчей.</p>
+    {% endif %}
+    <a href="{% url 'random_profile' %}">Вернуться к поиску профилей</a>
+{% endblock %}

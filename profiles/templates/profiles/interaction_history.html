@@ -1,0 +1,22 @@
+<!-- profiles/templates/profiles/interaction_history.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <h2>{{ title }}</h2>
+    {% if interactions %}
+        <ul>
+            {% for interaction in interactions %}
+                <li>
+                    <!-- interaction.user_to ведет к CustomUser, .profile ведет к Profile -->
+                    <a href="#">{{ interaction.user_to.profile.full_name }}</a>
+                    ({{ interaction.timestamp|date:"d M Y" }})
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>У вас пока нет записей в этом списке.</p>
+    {% endif %}
+    <a href="{% url 'random_profile' %}">Вернуться к поиску профилей</a>
+{% endblock %}

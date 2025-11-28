@@ -1,0 +1,64 @@
+<!-- profiles/templates/profiles/random_profile.html -->
+{% extends 'base.html' %}
+
+{% block title %}Случайный профиль{% endblock %}
+
+{% block content %}
+<h2>Поиск пары</h2>
+
+<!-- Форма фильтрации -->
+<form method="GET" action="{% url 'random_profile' %}" class="filter-form">
+    <!-- Поле Город -->
+    <input type="text" name="city" placeholder="Город" value="{{ current_filters.city|default_if_none:"" }}">
+
+    <!-- Поле Пол -->
+    <select name="gender">
+        <option value="">Любой пол</option>
+        {% for value, label in gender_choices %}
+            <option value="{{ value }}" {% if current_filters.gender == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <!-- Поле Статус -->
+    <select name="status">
+        <option value="">Любой статус</option>
+        {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <!-- Поля Возраст -->
+    <input type="number" name="age_min" placeholder="От (лет)" min="18" max="99" value="{{ current_filters.age_min|default_if_none:"" }}">
+    <input type="number" name="age_max" placeholder="До (лет)" min="18" max="99" value="{{ current_filters.age_max|default_if_none:"" }}">
+
+    <button type="submit">Применить фильтр и искать</button>
+</form>
+
+<hr>
+
+<!-- Отображение случайного профиля -->
+{% if profile %}
+    <div class="profile-card">
+        {% if profile.main_photo and profile.main_photo.image %}
+            <img src="{{ profile.main_photo.image.url }}" alt="{{ profile.full_name }}" width="200">
+        {% else %}
+            <p>Нет главной фотографии</p>
+        {% endif %}
+
+        <h3>{{ profile.full_name }}, {{ profile.age }} лет</h3>
+        <p><strong>Город:</strong> {{ profile.city }}</p>
+        <p><strong>Увлечения:</strong> {{ profile.hobbies }}</p>
+
+        <!-- Кнопки взаимодействия (пока просто форма, AJAX будет позже) -->
+        <form method="POST" action="{% url 'random_profile' %}">
+            {% csrf_token %}
+            <input type="hidden" name="user_to_id" value="{{ profile.user.id }}">
+            <button type="submit" name="action" value="dislike">👎 Дизлайк</button>
+            <button type="submit" name="action" value="like">👍 Лайк</button>
+        </form>
+    </div>
+{% else %}
+    <p>Профили, соответствующие вашим критериям, не найдены или закончились.</p>
+{% endif %}
+
+{% endblock %}
